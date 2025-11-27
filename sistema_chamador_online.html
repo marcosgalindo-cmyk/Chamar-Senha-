@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Chamada de Senhas Online</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background:#f5f5f5; }
+    .container { max-width: 600px; margin: auto; background:#fff; padding:20px; border-radius:12px; box-shadow:0 0 10px rgba(0,0,0,0.08);}    
+    button { padding: 12px 20px; font-size: 16px; margin:5px; cursor:pointer; }
+    input { padding: 12px; font-size: 16px; width: 100%; margin-bottom: 10px; }
+    h1 { font-size:48px; }
+  </style>
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h2>Sistema de Chamada de Senhas Online</h2>
+    <p>Escolha o modo:</p>
+
+    <button onclick="setMode('emitir')">Modo Emitir Senha</button>
+    <button onclick="setMode('painel')">Modo Painel</button>
+
+    <hr>
+
+    <div id="emitir" style="display:none;">
+      <h3>Chamar Senha</h3>
+      <input type="text" id="senhaInput" placeholder="Digite a senha..." />
+      <button onclick="chamarSenha()">Chamar</button>
+    </div>
+
+    <div id="painel" style="display:none; text-align:center;">
+      <h3>Última senha chamada:</h3>
+      <h1 id="senhaDisplay">Nenhuma senha ainda</h1>
+      <audio id="alertSound" src="https://www.soundjay.com/buttons/sounds/beep-07.mp3"></audio>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "SUA_API_KEY_AQUI",
+      authDomain: "SEU_PROJETO.firebaseapp.com",
+      databaseURL: "https://SEU_PROJETO-default-rtdb.firebaseio.com/",
+      projectId: "SEU_PROJETO",
+      storageBucket: "SEU_PROJETO.appspot.com",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    function setMode(m) {
+      document.getElementById("emitir").style.display = m === "emitir" ? "block" : "none";
+      document.getElementById("painel").style.display = m === "painel" ? "block" : "none";
+
+      if (m === "painel") startListener();
+    }
+
+    function chamarSenha() {
+      const senha = document.getElementById("senhaInput").value.trim();
+      if (!senha) return alert("Digite uma senha!");
+
+      db.ref("painel/senha").set(senha);
+      alert("Senha enviada para o painel!");
+    }
+
+    function startListener() {
+      db.ref("painel/senha").on("value", snap => {
+        const senha = snap.val() || "Nenhuma";
+        document.getElementById("senhaDisplay").textContent = senha;
+        if (senha !== "Nenhuma") document.getElementById("alertSound").play();
+      });
+    }
+  </script>
+</body>
+</html>
